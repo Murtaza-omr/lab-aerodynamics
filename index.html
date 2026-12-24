@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="orbit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 10 — مختبر أبحاث الديناميكا الهوائية الفضائية | Aerospace Aerodynamics Research Lab</title>
+<meta name="description" content="Interactive university aerodynamics lab: NACA airfoils, vortex/source panel method, Cp distribution, lift/drag polars, Reynolds, boundary layer, stall model, wind tunnel particles. Simplified labelled model, not CFD. By Developer Mortada.">
+<style>
+:root{--bg:#04101f;--panel:rgba(10,28,48,.78);--line:rgba(56,225,255,.28);--txt:#eaf6ff;--mut:#9fc3dd;--em:#34ffb2;--cy:#38e1ff;--vi:#8a7dff;--pk:#ff5ea8;--warn:#ffd166;--bad:#ff6b6b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(120% 90% at 50% 0%,#0a2a4d 0%,var(--bg) 60%);color:var(--txt);min-height:100vh}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:14px}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 4px}
+.brand{font-weight:900;letter-spacing:.14em;font-size:.8rem;color:var(--cy)}
+h1{font-size:clamp(1.5rem,4.5vw,2.6rem);margin:.2em 0;line-height:1.25}
+.sub{color:var(--mut);max-width:900px;line-height:1.8}
+.btn{background:linear-gradient(90deg,#0e5f7a,#123a8f);color:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 16px;cursor:pointer;font-weight:700;font-size:.95rem;min-height:44px}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+#sabBtn::after{display:none!important}
+select,input{font-size:16px}
+.btn:hover{filter:brightness(1.25)} .btn.alt{background:rgba(20,50,80,.7)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;backdrop-filter:blur(10px)}
+h2{margin:.1em 0 .6em;font-size:1.25rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:rgba(8,24,44,.85);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kpi .v{font-size:1.45rem;font-weight:900;color:var(--em);direction:ltr}
+.kpi .l{color:var(--mut);font-size:.82rem;margin-top:4px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+label{display:block;color:var(--mut);font-size:.88rem;margin:10px 0 4px}
+input[type=range]{width:100%;accent-color:var(--cy)}
+select,input[type=number],input[type=text]{width:100%;background:#071a30;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.val{color:var(--em);font-weight:800;direction:ltr;display:inline-block}
+canvas.chart{width:100%;height:300px;background:rgba(4,14,28,.85);border:1px solid var(--line);border-radius:14px}
+canvas#tunnel{width:100%;height:340px;background:linear-gradient(180deg,#061a33,#04101f);border:1px solid var(--line);border-radius:14px;touch-action:pan-y}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{border-bottom:1px solid rgba(56,225,255,.15);padding:6px;text-align:center;direction:ltr}
+th{color:var(--cy)} .scroll{overflow:auto;max-height:340px}
+.note{color:var(--warn);line-height:1.8}.mut{color:var(--mut);line-height:1.8}
+.eq{direction:ltr;text-align:left;background:rgba(4,14,28,.8);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;font-family:Georgia,serif;overflow-x:auto;white-space:nowrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;border:1px solid var(--line);font-size:.8rem;margin:2px}
+.badge.ok{color:var(--em)}.badge.warn{color:var(--warn)}.badge.bad{color:var(--bad)}
+#log{max-height:150px;overflow:auto;font-size:.85rem;color:var(--mut);line-height:1.9}
+footer{color:var(--mut);text-align:center;padding:26px 10px;line-height:2}
+footer a{color:var(--cy)}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:radial-gradient(circle at 32% 28%,#ff9d9d,#e51f2e 55%,#8f0d18);cursor:pointer;z-index:60;box-shadow:0 10px 30px rgba(229,31,46,.5)}
+#sabBtn .eye{position:absolute;top:24px;width:11px;height:15px;background:#fff;border-radius:50%}
+#sabBtn .eye::after{content:"";position:absolute;top:4px;left:3px;width:5px;height:6px;background:#161616;border-radius:50%}
+#sabBtn .e1{left:17px}#sabBtn .e2{right:17px}
+#sabPanel{position:fixed;bottom:94px;inset-inline-end:18px;width:min(360px,calc(100vw - 36px));max-height:calc(100dvh - 110px);overflow-y:auto;background:#081c33;border:1px solid var(--line);border-radius:18px;z-index:61;display:none;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#sabPanel.open{display:block}
+#sabHead{background:linear-gradient(90deg,#8f0d18,#e51f2e);padding:12px 16px;font-weight:900}
+#sabMsgs{max-height:300px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{padding:9px 12px;border-radius:14px;line-height:1.7;font-size:.92rem;max-width:92%}
+.msg.bot{background:rgba(56,225,255,.12);align-self:flex-start}.msg.me{background:rgba(52,255,178,.15);align-self:flex-end}
+#sabQuick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#sabQuick button{background:rgba(20,50,80,.8);color:var(--txt);border:1px solid var(--line);border-radius:99px;padding:8px 12px;cursor:pointer;font-size:.82rem;min-height:44px}
+#sabForm{display:flex;gap:8px;padding:12px}#sabIn{flex:1}
+@media(max-width:640px){canvas#tunnel{height:260px}canvas.chart{height:250px}}
+
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — حركة محسوسة فوراً على الهاتف بدون لمس ===== */
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mz-spin{to{--mz-ang:360deg}}
+@keyframes mz-flow{to{background-position:200% 50%}}
+@keyframes mz-glowpulse{0%,100%{box-shadow:0 0 0 1px rgba(56,225,255,.25),0 8px 32px rgba(0,0,0,.35),0 0 22px rgba(52,255,178,.10)}50%{box-shadow:0 0 0 1px rgba(138,125,255,.45),0 8px 32px rgba(0,0,0,.35),0 0 34px rgba(56,225,255,.28)}}
+@keyframes mz-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes mz-pulse-ic{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(56,225,255,.4))}50%{transform:scale(1.14);filter:drop-shadow(0 0 9px rgba(52,255,178,.85))}}
+@keyframes mz-shine{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes mz-kenburns{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,1.5%)}}
+@keyframes mz-barflow{to{background-position:200% 0}}
+.mz-scene{position:relative;height:300px;max-width:1180px;margin:16px auto 8px;border-radius:26px;overflow:hidden;
+ background:radial-gradient(120% 160% at 50% 0%,rgba(20,60,110,.55),rgba(4,10,26,.92) 65%);
+ border:1px solid rgba(56,225,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 44px rgba(56,225,255,.18),inset 0 0 60px rgba(138,125,255,.12)}
+.mz-scene::before{content:"";position:absolute;inset:-2px;border-radius:28px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--mz-ang),#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ animation:mz-spin 6s linear infinite}
+.mz-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.mz-scene .mz-cap{position:absolute;bottom:12px;inset-inline:0;text-align:center;font-weight:900;letter-spacing:.16em;
+ font-size:.8rem;color:#c9f6ff;text-shadow:0 0 14px rgba(56,225,255,.9);pointer-events:none}
+@media(max-width:640px){.mz-scene{height:270px;margin-inline:10px}}
+h1{background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+ animation:mz-flow 7s linear infinite;filter:drop-shadow(0 0 16px rgba(56,225,255,.35))}
+.card,.kpi,.tile,.panel,.stat,.glass{position:relative;overflow:hidden;animation:mz-glowpulse 4.5s ease-in-out infinite}
+.card:nth-child(3n),.kpi:nth-child(3n){animation-delay:1.2s}.card:nth-child(3n+1),.kpi:nth-child(3n+1){animation-delay:2.4s}
+.card::before,.kpi::before,.panel::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 5s linear infinite}
+.ic,svg.ic,.icon{animation:mz-float 3.6s ease-in-out infinite;transform-origin:center}
+.card .ic,.kpi .ic{animation:mz-pulse-ic 3s ease-in-out infinite}
+h2{position:relative}
+h2::after{content:"";display:block;height:3px;width:min(220px,60%);margin-top:8px;border-radius:3px;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 4s linear infinite}
+button,.btn,.act{position:relative;overflow:hidden}
+button::after,.btn::after,.act::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:mz-shine 3.8s ease-in-out infinite}
+img{animation:mz-kenburns 14s ease-in-out infinite alternate}
+.mz-particles{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55;filter:saturate(1.7) brightness(1.6)}
+@media(prefers-reduced-motion:reduce){.mz-scene::before,h1,.card,.kpi,.tile,.panel,.stat,.glass,.ic,svg.ic,.icon,
+ h2::after,button::after,.btn::after,.act::after,img,.card::before,.kpi::before,.panel::before{animation:none!important}
+ .mz-particles{display:none}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 10</div>
+  <div class="row" style="flex:0 1 auto">
+    <a class="btn alt" href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-t="unified">المنصة الموحدة</a>
+    <button class="btn" id="langBtn" type="button">English</button>
+  </div>
+</header>
+<h1 data-t="title">✈️ LAB 10 — مختبر أبحاث الديناميكا الهوائية الفضائية</h1>
+<p class="sub" data-t="intro">مختبر جامعي تفاعلي: مقاطع NACA تُحلّ فعلياً بطريقة اللوحات (Source/Vortex Panel Method) لاستخراج توزيع الضغط Cp ومعامل الرفع، مع نموذج لزج تجريبي موسوم للسحب والانهيار، طبقة حدية، جناح ثلاثي الأبعاد، نفق هواء بجسيمات تتحرك في حقل السرعة المحسوب، ومقارنة مقاطع واستيراد/تصدير بيانات.</p>
+<p class="note" data-t="honest">⚠️ نموذج تعليمي مبسّط موسوم صراحة: ليس CFD ولا قياسات نفق هواء حقيقية، ولا يُستخدم لتصميم طائرة فعلية. الانسياب حول المقطع لا لزج وغير قابل للانضغاط (مع تصحيح برانتل–غلاويرت)، والسحب والانهيار تقديرات تجريبية موثقة بالأسفل.</p>
+<div id="statusBadges" aria-live="polite"></div>
+
+<section class="card" aria-label="dashboard">
+  <h2 data-t="dash">📊 لوحة التحكم الحية</h2>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<div class="grid">
+<section class="card">
+  <h2 data-t="controls">🎛️ التحكم بالمقطع والانسياب</h2>
+  <label for="preset" data-t="preset">مقطع جاهز</label>
+  <select id="preset">
+    <option value="0012">NACA 0012</option><option value="2412" selected>NACA 2412</option>
+    <option value="4412">NACA 4412</option><option value="6412">NACA 6412</option>
+    <option value="0015">NACA 0015</option><option value="2424">NACA 2424</option>
+    <option value="custom" data-t="custom">مخصص (m, p, t)</option>
+  </select>
+  <label for="mIn"><span data-t="camber">التحدّب الأقصى m</span> <span class="val" id="mV"></span></label>
+  <input type="range" id="mIn" min="0" max="9" step="0.5" value="2">
+  <label for="pIn"><span data-t="camberPos">موضع التحدّب p</span> <span class="val" id="pV"></span></label>
+  <input type="range" id="pIn" min="1" max="9" step="0.5" value="4">
+  <label for="tIn"><span data-t="thick">السماكة t/c</span> <span class="val" id="tV"></span></label>
+  <input type="range" id="tIn" min="6" max="24" step="1" value="12">
+  <label for="aoaIn"><span data-t="aoa">زاوية الهجوم α</span> <span class="val" id="aoaV"></span></label>
+  <input type="range" id="aoaIn" min="-12" max="28" step="0.25" value="5">
+  <label for="vIn"><span data-t="speed">سرعة الانسياب V</span> <span class="val" id="vV"></span></label>
+  <input type="range" id="vIn" min="5" max="120" step="1" value="40">
+  <label for="altIn"><span data-t="alt">الارتفاع (ISA)</span> <span class="val" id="altV"></span></label>
+  <input type="range" id="altIn" min="0" max="11000" step="100" value="0">
+  <label for="chordIn"><span data-t="chord">وتر الجناح c</span> <span class="val" id="chordV"></span></label>
+  <input type="range" id="chordIn" min="0.2" max="3" step="0.05" value="1">
+  <label for="spanIn"><span data-t="span">باع الجناح b</span> <span class="val" id="spanV"></span></label>
+  <input type="range" id="spanIn" min="1" max="20" step="0.5" value="8">
+  <label for="effIn"><span data-t="eff">كفاءة الجناح e</span> <span class="val" id="effV"></span></label>
+  <input type="range" id="effIn" min="0.6" max="1" step="0.01" value="0.85">
+  <label for="roughIn"><span data-t="rough">معامل خشونة السطح</span> <span class="val" id="roughV"></span></label>
+  <input type="range" id="roughIn" min="1" max="2" step="0.05" value="1">
+  <div class="row" style="margin-top:12px">
+    <button class="btn alt" id="presetStall" type="button" data-t="expStall">تجربة: الاقتراب من الانهيار</button>
+    <button class="btn alt" id="presetCruise" type="button" data-t="expCruise">تجربة: طيران اقتصادي</button>
+  </div>
+</section>
+<section class="card">
+  <h2 data-t="tunnelT">🌬️ نفق الهواء التعليمي — حقل سرعة اللوحات</h2>
+  <canvas id="tunnel" role="img" aria-label="wind tunnel"></canvas>
+  <p class="mut" data-t="tunnelNote">الجسيمات تُدفع بحقل السرعة المحسوب فعلياً من حل اللوحات (مصادر + دوّامة) ولونها بسرعتها المحلية. عند تجاوز زاوية الانهيار يظهر ظل انفصال تخطيطي موسوم — الانفصال نفسه غير محسوب بهذا النموذج.</p>
+  <div class="row">
+    <button class="btn alt" id="pauseBtn" type="button" data-t="pause">إيقاف الجسيمات</button>
+    <button class="btn alt" id="smokeBtn" type="button" data-t="smoke">خطوط دخان</button>
+  </div>
+</section>
+</div>
+
+<div class="grid">
+<section class="card"><h2 data-t="cpT">📉 توزيع الضغط Cp على المقطع</h2><canvas class="chart" id="cpChart" role="img" aria-label="Cp distribution chart"></canvas><p class="mut" data-t="cpNote">Cp = 1 − (Vt/V∞)² من سرعة السطح المماسية في حل اللوحات. المحور مقلوب اصطلاحاً: الشفط للأعلى.</p></section>
+<section class="card"><h2 data-t="polarT">📈 منحنيات الرفع والسحب Cl / Cd مقابل α</h2><canvas class="chart" id="polarChart" role="img" aria-label="Lift and drag polar chart"></canvas><p class="mut" data-t="polarNote">مسح α من ‎-12°‎ إلى ‎28°‎: Cl من اللوحات قبل الانهيار ثم نموذج تجريبي موسوم، وCd من احتكاك سطحي + عامل شكل + سحب مستحث للجناح.</p></section>
+<section class="card"><h2 data-t="dragPolarT">🎯 قطبية السحب Cl مقابل Cd</h2><canvas class="chart" id="dragChart" role="img" aria-label="Drag polar chart"></canvas><p class="mut" id="bestNote"></p></section>
+<section class="card"><h2 data-t="blT">🧱 الطبقة الحدية على صفيحة مستوية</h2><canvas class="chart" id="blChart" role="img" aria-label="Boundary layer chart"></canvas><p class="mut" id="blNote"></p></section>
+</div>
+
+<div class="grid">
+<section class="card">
+  <h2 data-t="compareT">⚖️ مقارنة مقطع ثانٍ واستيراد بيانات</h2>
+  <label for="presetB" data-t="presetB">المقطع الثاني للمقارنة</label>
+  <select id="presetB">
+    <option value="none" data-t="none">بدون مقارنة</option>
+    <option value="0012">NACA 0012</option><option value="2412">NACA 2412</option>
+    <option value="4412" selected>NACA 4412</option><option value="6412">NACA 6412</option>
+    <option value="0015">NACA 0015</option><option value="2424">NACA 2424</option>
+  </select>
+  <div class="scroll"><table id="cmpTable"></table></div>
+  <label for="csvFile" data-t="importT">استيراد قطبية مقاسة CSV (alpha,cl,cd) للمقارنة</label>
+  <input type="file" id="csvFile" accept=".csv,text/csv">
+  <p class="mut" id="importNote" aria-live="polite"></p>
+  <div class="row">
+    <button class="btn" id="expCsv" type="button" data-t="expCsv">تصدير المسح CSV</button>
+    <button class="btn" id="expJson" type="button" data-t="expJson">تصدير JSON</button>
+    <button class="btn alt" id="expPng" type="button" data-t="expPng">تصدير Cp PNG</button>
+  </div>
+</section>
+<section class="card">
+  <h2 data-t="sweepT">🗂️ جدول مسح زاوية الهجوم</h2>
+  <div class="scroll"><table id="sweepTable"></table></div>
+</section>
+</div>
+
+<section class="card">
+  <h2 data-t="expT">🧪 تجارب موجهة للطالب</h2>
+  <div id="experiments"></div>
+</section>
+
+<section class="card">
+  <h2 data-t="theoryT">📐 المعادلات والمراجع وحدود النموذج</h2>
+  <div class="eq">Re = ρ·V·c / μ &nbsp;·&nbsp; q = ½·ρ·V² &nbsp;·&nbsp; L = q·S·C<sub>L</sub> , D = q·S·C<sub>D</sub></div>
+  <div class="eq">Cp = (p−p∞)/q = 1 − (V<sub>t</sub>/V∞)² &nbsp;·&nbsp; C<sub>y</sub> = ∮ −Cp·n<sub>y</sub> ds/c , Cl = C<sub>y</sub>·cosα − C<sub>x</sub>·sinα (panel pressure integration)</div>
+  <div class="eq">C<sub>D,i</sub> = C<sub>L</sub>²/(π·AR·e) &nbsp;·&nbsp; a = a₀/(1 + a₀/(π·AR·e)) &nbsp;·&nbsp; AR = b²/S</div>
+  <div class="eq">δ<sub>lam</sub> = 5x/√Re<sub>x</sub> (Blasius) &nbsp;·&nbsp; δ<sub>turb</sub> = 0.37x/Re<sub>x</sub><sup>1/5</sup> &nbsp;·&nbsp; Cf<sub>lam</sub>=1.328/√Re , Cf<sub>turb</sub>=0.074/Re<sup>1/5</sup></div>
+  <div class="eq">Cd<sub>profile</sub> ≈ 2·Cf·FF , FF = 1 + 2(t/c) + 60(t/c)⁴ (Hoerner form factor)</div>
+  <div class="eq">Cl(M) ≈ Cl(0)/√(1−M²) (Prandtl–Glauert, M &lt; 0.7 only)</div>
+  <div class="eq">Empirical (labelled): Cl ≈ 0.92·Cl<sub>panel</sub>·(1−0.16·ramp to stall) · Cd ≈ 2·Cf·FF + 0.004(Cl−Cl<sub>design</sub>)² · α<sub>stall</sub> ≈ 14° + 30·(t/c−0.12) + log<sub>10</sub>(Re/3×10⁶) · post-stall Cl decays from Cl at stall, Cd → 0.02+1.7·sin²α</div>
+  <p class="mut" data-t="refs">المراجع: Anderson, Fundamentals of Aerodynamics (طريقة اللوحات، الطبقة الحدية، الجناح المحدود)؛ Abbott &amp; Von Doenhoff, Theory of Wing Sections (هندسة NACA رباعية الأرقام)؛ Hess &amp; Smith (1967) طريقة المصادر والدوّامة؛ Hoerner, Fluid-Dynamic Drag (عامل الشكل)؛ نموذج الغلاف الجوي القياسي ISA وسوذرلاند للزوجة.</p>
+  <p class="mut" data-t="limits">حدود النموذج: انسياب كامن لا لزج حول المقطع (لا انفصال محسوب)، السحب والانهيار وما بعد الانهيار تقديرات تجريبية تعليمية لا قياسات، الطبقة الحدية لصفيحة مستوية بلا تدرج ضغط، الجناح مستطيل بلا التواء، لا تأثيرات أرضية أو مرونة هوائية أو موجات صدمة. تحقق دائماً من بيانات مقاسة (مثل NASA/TMR أو XFOIL) قبل أي قرار هندسي.</p>
+</section>
+
+<section class="card"><h2 data-t="logT">🧾 سجل الأحداث</h2><div id="log"></div></section>
+
+<footer>
+  <div data-t="credit">المطور مرتضى / Developer Mortada — MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</div>
+  <div>Instagram <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> ·
+  <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></div>
+  <div><a href="https://murtaza-omr.github.io/">Mortada Platform</a> · <a href="https://github.com/Murtaza-omr/lab-aerodynamics">GitHub</a></div>
+</footer>
+<noscript><p class="note">هذا المختبر يحتاج JavaScript للحسابات الحية. This lab needs JavaScript for live computation.</p></noscript>
+</div>
+
+<button id="sabBtn" type="button" aria-label="صابونة AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye e1"></span><span class="eye e2"></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead">صابونة AI — مساعد المختبر</div>
+  <div id="sabMsgs"></div>
+  <div id="sabQuick"></div>
+  <form id="sabForm"><input id="sabIn" type="text" autocomplete="off" aria-label="Sabouna chat input"><button class="btn" type="submit" id="sabSend">إرسال</button></form>
+</div>
+
+<script>
+/* ===== Pure aerodynamics math (testable) ===== */
+(function(){
+"use strict";
+function nacaPoints(m,p,t,half){
+  half=half||45; var xs=[],i;
+  for(i=0;i<=half;i++) xs.push(0.5*(1-Math.cos(Math.PI*i/half)));
+  function yt(x){return 5*t*(0.2969*Math.sqrt(x)-0.1260*x-0.3516*x*x+0.2843*x*x*x-0.1036*x*x*x*x);}
+  function yc(x){
+    if(m===0||p===0) return [0,0];
+    if(x<p) return [m/(p*p)*(2*p*x-x*x), 2*m/(p*p)*(p-x)];
+    return [m/((1-p)*(1-p))*((1-2*p)+2*p*x-x*x), 2*m/((1-p)*(1-p))*(p-x)];
+  }
+  var up=[],lo=[];
+  xs.forEach(function(x){var c=yc(x),th=Math.atan(c[1]),h=yt(x);
+    up.push([x-h*Math.sin(th),c[0]+h*Math.cos(th)]);
+    lo.push([x+h*Math.sin(th),c[0]-h*Math.cos(th)]);});
+  return up.concat(lo.slice().reverse()); /* clockwise: upper LE->TE, lower TE->LE */
+}
+function buildPanels(pts){
+  var panels=[],i;
+  for(i=0;i<pts.length;i++){
+    var a=pts[i],b=pts[(i+1)%pts.length];
+    var S=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(S<1e-10) continue;
+    var phi=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    panels.push({x1:a[0],y1:a[1],x2:b[0],y2:b[1],S:S,phi:phi,cos:Math.cos(phi),sin:Math.sin(phi),
+      cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2});
+  }
+  return panels;
+}
+function panelVel(px,py,panel,self){
+  var dx=px-panel.x1,dy=py-panel.y1;
+  var c=panel.cos,s=panel.sin;
+  var xi=dx*c+dy*s, eta=-dx*s+dy*c, beta,ln;
+  if(self){beta=Math.PI;ln=0;}
+  else{
+    beta=Math.atan2(eta,xi-panel.S)-Math.atan2(eta,xi);
+    var r1=xi*xi+eta*eta, r2=(xi-panel.S)*(xi-panel.S)+eta*eta;
+    ln=0.5*Math.log(Math.max(r1,1e-18)/Math.max(r2,1e-18));
+  }
+  /* unit source: (ln,beta)/2pi ; unit vortex: (-beta,ln)/2pi in panel frame */
+  return {su:(ln*c-beta*s)/(2*Math.PI), sv:(ln*s+beta*c)/(2*Math.PI),
+          vu:(-beta*c-ln*s)/(2*Math.PI), vv:(-beta*s+ln*c)/(2*Math.PI)};
+}
+function luFactor(A){
+  var n=A.length,perm=[],i,j,k;
+  for(i=0;i<n;i++) perm.push(i);
+  for(k=0;k<n;k++){
+    var piv=k,best=Math.abs(A[k][k]);
+    for(i=k+1;i<n;i++) if(Math.abs(A[i][k])>best){best=Math.abs(A[i][k]);piv=i;}
+    if(piv!==k){var tmp=A[k];A[k]=A[piv];A[piv]=tmp;var tp=perm[k];perm[k]=perm[piv];perm[piv]=tp;}
+    for(i=k+1;i<n;i++){
+      A[i][k]/=A[k][k]; var f=A[i][k];
+      if(f!==0) for(j=k+1;j<n;j++) A[i][j]-=f*A[k][j];
+    }
+  }
+  return {A:A,perm:perm};
+}
+function luSolve(F,b){
+  var n=b.length,x=new Array(n),i,j;
+  var y=new Array(n);
+  for(i=0;i<n;i++){var s=b[F.perm[i]];for(j=0;j<i;j++)s-=F.A[i][j]*y[j];y[i]=s;}
+  for(i=n-1;i>=0;i--){var s2=y[i];for(j=i+1;j<n;j++)s2-=F.A[i][j]*x[j];x[i]=s2/F.A[i][i];}
+  return x;
+}
+function makeSolver(m,p,t){
+  var pts=nacaPoints(m,p,t,45), panels=buildPanels(pts), N=panels.length, i,j;
+  var A=[]; for(i=0;i<N+1;i++){A.push(new Array(N+1).fill(0));}
+  for(i=0;i<N;i++){
+    var nx=-Math.sin(panels[i].phi), ny=Math.cos(panels[i].phi);
+    for(j=0;j<N;j++){
+      var v=panelVel(panels[i].cx,panels[i].cy,panels[j],i===j);
+      A[i][j]=v.su*nx+v.sv*ny; A[i][N]+=v.vu*nx+v.vv*ny;
+    }
+  }
+  /* Kutta: tangential velocity at upper-TE panel + lower-TE panel = 0.
+     Panels are tagged by construction order (upper LE->TE, then lower
+     TE->LE); sign-of-y fails for cambered sections whose aft lower
+     surface sits above y=0. */
+  var iu=44,il=45;
+  [iu,il].forEach(function(idx){
+    var tx=Math.cos(panels[idx].phi),ty=Math.sin(panels[idx].phi);
+    for(j=0;j<N;j++){
+      var v=panelVel(panels[idx].cx,panels[idx].cy,panels[j],idx===j);
+      A[N][j]+=v.su*tx+v.sv*ty; A[N][N]+=v.vu*tx+v.vv*ty;
+    }
+  });
+  var F=luFactor(A);
+  function solve(alphaDeg){
+    var a=alphaDeg*Math.PI/180, Vx=Math.cos(a), Vy=Math.sin(a), b=new Array(N+1), i2,j2;
+    for(i2=0;i2<N;i2++) b[i2]=-(Vx*(-Math.sin(panels[i2].phi))+Vy*Math.cos(panels[i2].phi));
+    b[N]=0;
+    [iu,il].forEach(function(idx){b[N]-=(Vx*Math.cos(panels[idx].phi)+Vy*Math.sin(panels[idx].phi));});
+    var x=luSolve(F,b), lam=x.slice(0,N), gam=x[N];
+    var Cx=0,Cy=0,Mz=0,cp=[],cpMin=1e9,cpMinX=0;
+    for(i2=0;i2<N;i2++){
+      var vx=Vx,vy=Vy;
+      for(j2=0;j2<N;j2++){
+        var v=panelVel(panels[i2].cx,panels[i2].cy,panels[j2],i2===j2);
+        vx+=lam[j2]*v.su+gam*v.vu; vy+=lam[j2]*v.sv+gam*v.vv;
+      }
+      var vt=vx*Math.cos(panels[i2].phi)+vy*Math.sin(panels[i2].phi);
+      var cpi=1-vt*vt;
+      cp.push({x:panels[i2].cx,y:panels[i2].cy,cp:cpi,upper:i2<45});
+      if(cpi<cpMin){cpMin=cpi;cpMinX=panels[i2].cx;}
+      var nx2=-Math.sin(panels[i2].phi),ny2=Math.cos(panels[i2].phi);
+      var fx=-cpi*nx2*panels[i2].S, fy=-cpi*ny2*panels[i2].S;
+      Cx+=fx;Cy+=fy;Mz+=(panels[i2].cx-0.25)*fy-panels[i2].cy*fx;
+    }
+    return {alpha:alphaDeg,cl:Cy*Math.cos(a)-Cx*Math.sin(a),
+      cdPressure:Cy*Math.sin(a)+Cx*Math.cos(a),cm:-Mz,cp:cp,cpMin:cpMin,cpMinX:cpMinX,
+      lam:lam,gam:gam,panels:panels,pts:pts};
+  }
+  function fieldVel(sol,px,py,alphaDeg){
+    var a=alphaDeg*Math.PI/180,vx=Math.cos(a),vy=Math.sin(a),j2;
+    for(j2=0;j2<N;j2++){
+      var v=panelVel(px,py,panels[j2],false);
+      vx+=sol.lam[j2]*v.su+sol.gam*v.vu; vy+=sol.lam[j2]*v.sv+sol.gam*v.vv;
+    }
+    return [vx,vy];
+  }
+  return {solve:solve,fieldVel:fieldVel,panels:panels,pts:pts};
+}
+function isa(alt){
+  var T0=288.15,L=0.0065,R=287.05,g=9.80665;
+  var T=T0-L*alt, p=101325*Math.pow(T/T0,g/(R*L)), rho=p/(R*T);
+  var mu=1.716e-5*Math.pow(T/273.15,1.5)*(273.15+110.4)/(T+110.4);
+  var a=Math.sqrt(1.4*R*T);
+  return {T:T,p:p,rho:rho,mu:mu,a:a};
+}
+function skinFriction(Re,xtr){
+  /* mixed laminar/turbulent flat-plate Cf (one side), transition at xtr (fraction) */
+  if(Re<=0) return 0;
+  var cfT=0.074/Math.pow(Re,0.2);
+  if(xtr<=0) return cfT;
+  var ReTr=Re*Math.min(xtr,1);
+  var cfLamPart=1.328/Math.sqrt(Math.max(ReTr,1));
+  var cfTurbAtTr=0.074/Math.pow(Math.max(ReTr,1),0.2);
+  var cf=cfT-(cfTurbAtTr-cfLamPart)*Math.min(xtr,1);
+  return Math.max(cf,0.0005);
+}
+function stallAngles(m,t,Re){
+  var aPos=14+30*(Math.min(t,0.18)-0.12)+1.0*Math.log10(Math.max(Re,1e4)/3e6);
+  aPos=Math.max(9,Math.min(18,aPos));
+  var aNeg=-(aPos-80*m); if(aNeg>-6)aNeg=-6;
+  return {pos:aPos,neg:aNeg};
+}
+function smoothstep(x,x0,x1){var u=Math.max(0,Math.min(1,(x-x0)/(x1-x0)));return u*u*(3-2*u);}
+function viscousPolar(clPanel,alpha,m,t,Re,rough){
+  var xtr=Math.min(1,5e5/Math.max(Re,1));
+  var cf=skinFriction(Re,xtr);
+  var FF=1+2*t+60*Math.pow(t,4);
+  var cd0=2*cf*FF*rough;
+  var st=stallAngles(m,t,Re);
+  /* labelled empirical viscous correction: real lift slope is below the
+     inviscid panel slope and softens linearly as separation grows */
+  var ramp=0;
+  if(alpha>st.pos-8) ramp=Math.max(0,Math.min(1,(alpha-(st.pos-8))/8));
+  else if(alpha<st.neg+8) ramp=Math.max(0,Math.min(1,(st.neg+8-alpha)/8));
+  var reFactor=Re>=5e5?1:Math.max(0.7,0.75+0.25*Math.log10(Math.max(Re,3e4)/3e4)/Math.log10(5e5/3e4));
+  var thickFactor=1-1.2*Math.max(0,t-0.15);
+  var corr=0.92*(1-0.16*ramp)*reFactor*thickFactor*(1-0.05*(rough-1));
+  var clCorr=clPanel*corr;
+  var clDesign=Math.min(0.4,10*m);
+  var cd=cd0+0.004*Math.pow(clCorr-clDesign,2)+0.012*Math.pow(ramp,3);
+  var cl=clCorr, stalled=false, w=0;
+  var slope=0.11+0.08*t; /* approx panel lift slope per degree */
+  if(alpha>st.pos){
+    w=smoothstep(alpha,st.pos,st.pos+8); stalled=true;
+    var clStall=(clPanel-slope*(alpha-st.pos))*0.92*0.84*reFactor*thickFactor*(1-0.05*(rough-1));
+    cl=clStall*(1-0.35*smoothstep(alpha,st.pos,st.pos+10));
+    cd=(1-w)*cd+w*(0.02+1.7*Math.pow(Math.sin(alpha*Math.PI/180),2))*(0.85+0.15*rough);
+  }else if(alpha<st.neg){
+    w=smoothstep(-alpha,-st.neg,-st.neg+8); stalled=true;
+    var clStallN=(clPanel-slope*(alpha-st.neg))*0.92*0.84*reFactor*thickFactor*(1-0.05*(rough-1));
+    cl=clStallN*(1-0.35*smoothstep(-alpha,-st.neg,-st.neg+10));
+    cd=(1-w)*cd+w*(0.02+1.7*Math.pow(Math.sin(alpha*Math.PI/180),2))*(0.85+0.15*rough);
+  }
+  return {cl:cl,cd:cd,cd0:cd0,cf:cf,xtr:xtr,stall:st,stalled:stalled,sep:w};
+}
+function boundaryLayer(Re,xc){
+  var Rex=Re*xc, xtr=Math.min(1,5e5/Math.max(Re,1));
+  var dLam=5*xc/Math.sqrt(Math.max(Rex,1));
+  /* turbulent layer grown from a virtual origin matched to the laminar
+     thickness at transition, so delta is continuous through transition */
+  var dTr=5*xtr/Math.sqrt(Math.max(Re*xtr,1));
+  var uTr=Math.pow(dTr*Math.pow(Re,0.2)/0.37,1/0.8);
+  var u=uTr+Math.max(0,xc-xtr);
+  var dTurb=0.37*Math.pow(u,0.8)/Math.pow(Re,0.2);
+  var trans=xc>=xtr&&xtr<1;
+  return {xc:xc,Rex:Rex,dLam:dLam,dTurb:dTurb,delta:trans?dTurb:dLam,trans:trans,xtr:xtr,
+    dStar:trans?dTurb/8:dLam*0.346, theta:trans?dTurb*7/72:dLam*0.133,
+    cfLocal:trans?0.0592/Math.pow(Math.max(Re*u,1),0.2):0.664/Math.sqrt(Math.max(Rex,1))};
+}
+window.AERO={nacaPoints:nacaPoints,makeSolver:makeSolver,isa:isa,skinFriction:skinFriction,
+  stallAngles:stallAngles,viscousPolar:viscousPolar,boundaryLayer:boundaryLayer};
+})();
+</script>
+<script>
+/* ===== UI ===== */
+(function(){
+"use strict";
+var A=window.AERO, $=function(id){return document.getElementById(id);};
+var lang="ar";
+var STR={
+ar:{unified:"المنصة الموحدة",title:"✈️ LAB 10 — مختبر أبحاث الديناميكا الهوائية الفضائية",
+intro:"مختبر جامعي تفاعلي: مقاطع NACA تُحلّ فعلياً بطريقة اللوحات (Source/Vortex Panel Method) لاستخراج توزيع الضغط Cp ومعامل الرفع، مع نموذج لزج تجريبي موسوم للسحب والانهيار، طبقة حدية، جناح ثلاثي الأبعاد، نفق هواء بجسيمات تتحرك في حقل السرعة المحسوب، ومقارنة مقاطع واستيراد/تصدير بيانات.",
+honest:"⚠️ نموذج تعليمي مبسّط موسوم صراحة: ليس CFD ولا قياسات نفق هواء حقيقية، ولا يُستخدم لتصميم طائرة فعلية. الانسياب حول المقطع لا لزج وغير قابل للانضغاط (مع تصحيح برانتل–غلاويرت)، والسحب والانهيار تقديرات تجريبية موثقة بالأسفل.",
+dash:"📊 لوحة التحكم الحية",controls:"🎛️ التحكم بالمقطع والانسياب",preset:"مقطع جاهز",custom:"مخصص (m, p, t)",
+camber:"التحدّب الأقصى m",camberPos:"موضع التحدّب p",thick:"السماكة t/c",aoa:"زاوية الهجوم α",speed:"سرعة الانسياب V",
+alt:"الارتفاع (ISA)",chord:"وتر الجناح c",span:"باع الجناح b",eff:"كفاءة الجناح e",rough:"معامل خشونة السطح",
+expStall:"تجربة: الانهيار",expCruise:"تجربة: طيران اقتصادي",
+tunnelT:"🌬️ نفق الهواء التعليمي — حقل سرعة اللوحات",
+tunnelNote:"الجسيمات تُدفع بحقل السرعة المحسوب فعلياً من حل اللوحات (مصادر + دوّامة) ولونها بسرعتها المحلية. عند تجاوز زاوية الانهيار يظهر ظل انفصال تخطيطي موسوم — الانفصال نفسه غير محسوب بهذا النموذج.",
+pause:"إيقاف الجسيمات",resume:"تشغيل الجسيمات",smoke:"خطوط دخان",dots:"نقاط",
+cpT:"📉 توزيع الضغط Cp على المقطع",cpNote:"Cp = 1 − (Vt/V∞)² من سرعة السطح المماسية في حل اللوحات. المحور مقلوب اصطلاحاً: الشفط للأعلى.",
+polarT:"📈 منحنيات الرفع والسحب Cl / Cd مقابل α",
+polarNote:"مسح α من ‎-12°‎ إلى ‎28°‎: Cl من اللوحات مع تصحيح لزج تجريبي موسوم ثم نموذج ما بعد انهيار، وCd المقطعي من احتكاك سطحي + عامل شكل (السحب المستحث في CD للجناح فقط).",
+dragPolarT:"🎯 قطبية سحب الجناح CL مقابل CD",blT:"🧱 الطبقة الحدية على صفيحة مستوية",
+compareT:"⚖️ مقارنة مقطع ثانٍ واستيراد بيانات",presetB:"المقطع الثاني للمقارنة",none:"بدون مقارنة",
+importT:"استيراد قطبية مقاسة CSV (alpha,cl,cd) للمقارنة",expCsv:"تصدير المسح CSV",expJson:"تصدير JSON",expPng:"تصدير Cp PNG",
+sweepT:"🗂️ جدول مسح زاوية الهجوم",expT:"🧪 تجارب موجهة للطالب",theoryT:"📐 المعادلات والمراجع وحدود النموذج",
+refs:"المراجع: Anderson, Fundamentals of Aerodynamics (طريقة اللوحات، الطبقة الحدية، الجناح المحدود)؛ Abbott & Von Doenhoff, Theory of Wing Sections (هندسة NACA رباعية الأرقام)؛ Hess & Smith (1967) طريقة المصادر والدوّامة؛ Hoerner, Fluid-Dynamic Drag (عامل الشكل)؛ نموذج الغلاف الجوي القياسي ISA وسوذرلاند للزوجة.",
+limits:"حدود النموذج: انسياب كامن لا لزج حول المقطع (لا انفصال محسوب)، السحب والانهيار وما بعد الانهيار تقديرات تجريبية تعليمية لا قياسات، الطبقة الحدية لصفيحة مستوية بلا تدرج ضغط، الجناح مستطيل بلا التواء، لا تأثيرات أرضية أو مرونة هوائية أو موجات صدمة. تحقق دائماً من بيانات مقاسة (مثل NASA/TMR أو XFOIL) قبل أي قرار هندسي.",
+logT:"🧾 سجل الأحداث",credit:"المطور مرتضى / Developer Mortada — MURTAZA ENGINEERING & TECHNOLOGY LABS",
+kCl:"معامل رفع المقطع Cl",kCd:"معامل سحب المقطع Cd",kLD:"كفاءة المقطع Cl/Cd",kCL:"معامل رفع الجناح CL",
+kLift:"قوة الرفع L (N)",kDrag:"قوة السحب D (N)",kRe:"عدد رينولدز Re",kMach:"عدد ماخ M",kQ:"الضغط الديناميكي q (Pa)",
+kStall:"هامش الانهيار (°)",kCm:"معامل العزم Cm,c/4 (لوحات)",kCp:"أدنى Cp (لوحات، لا لزج)",
+attached:"انسياب ملتصق (حسب النموذج)",stalled:"⚠️ بعد الانهيار — نموذج تجريبي",machWarn:"⚠️ M>0.7: تصحيح برانتل–غلاويرت غير صالح",
+lowRe:"Re منخفض: فقاعات انفصال محتملة غير محسوبة",best:"أفضل كفاءة جناح",atAlpha:"عند α=",
+blNote:"سماكة الطبقة الحدية δ/c مقابل x/c (بلاسيوس صفحي / قانون 1/7 مضطرب، انتقال عند Re_x=5×10⁵). عند الحافة الخلفية δ/c=",
+cmpHead:["الكمية","المقطع A","المقطع B"],alpha:"α°",
+exp1:"١) ارفع α ببطء حتى الانهيار ولاحظ انكسار منحنى Cl وقفزة Cd وهامش الانهيار.",
+exp2:"٢) قارن NACA 0012 مع 4412 عند α=0: لماذا يولّد المحدّب رفعاً عند زاوية صفر؟",
+exp3:"٣) ضاعف السرعة ولاحظ: Re يتضاعف، q يتضاعف أربع مرات، وCl شبه ثابت.",
+exp4:"٤) قصّر الباع (AR صغير) ولاحظ هبوط ميل الرفع للجناح وازدياد السحب المستحث.",
+exp5:"٥) صدّر المسح CSV ثم أعد استيراده كبيانات «مقاسة» وتحقق أن RMS قريب من الصفر.",
+imported:"تم استيراد",rows:"صفاً. RMS مقابل النموذج: Cl",importErr:"تعذّر قراءة الملف: يلزم أعمدة alpha,cl,cd رقمية.",
+logInit:"بدأ المختبر — حل لوحات NACA 2412",logStall:"تجاوزت زاوية الانهيار التقديرية",logOk:"عاد الانسياب ملتصقاً",
+send:"إرسال",ask:"اسأل صابونة عن المختبر…",sabHead:"صابونة AI — مساعد المختبر"},
+en:{unified:"Unified Platform",title:"✈️ LAB 10 — Aerospace Aerodynamics Research Lab",
+intro:"An interactive university lab: NACA sections solved live with a source/vortex panel method for Cp distribution and lift, a labelled empirical viscous model for drag and stall, boundary layer, finite wing, a wind tunnel whose particles ride the computed velocity field, section comparison and data import/export.",
+honest:"⚠️ Explicitly labelled simplified teaching model: not CFD, not real wind-tunnel measurements, never for designing a real aircraft. Section flow is inviscid and incompressible (Prandtl–Glauert corrected); drag and stall are documented empirical estimates.",
+dash:"📊 Live Dashboard",controls:"🎛️ Section & Flow Controls",preset:"Preset section",custom:"Custom (m, p, t)",
+camber:"Max camber m",camberPos:"Camber position p",thick:"Thickness t/c",aoa:"Angle of attack α",speed:"Flow speed V",
+alt:"Altitude (ISA)",chord:"Wing chord c",span:"Wing span b",eff:"Wing efficiency e",rough:"Surface roughness factor",
+expStall:"Experiment: stall",expCruise:"Experiment: efficient cruise",
+tunnelT:"🌬️ Educational Wind Tunnel — Panel Velocity Field",
+tunnelNote:"Particles are advected by the velocity field computed from the panel solution (sources + vortex) and coloured by local speed. Beyond the stall angle a labelled schematic separation shadow appears — separation itself is not computed by this model.",
+pause:"Pause particles",resume:"Resume particles",smoke:"Smoke lines",dots:"Dots",
+cpT:"📉 Pressure Distribution Cp",cpNote:"Cp = 1 − (Vt/V∞)² from the panel solution's surface tangential velocity. Axis inverted by convention: suction up.",
+polarT:"📈 Lift & Drag Curves Cl / Cd vs α",
+polarNote:"α sweep −12° to 28°: Cl from panels with a labelled empirical viscous correction, then a post-stall model; section Cd from skin friction + form factor (induced drag is in wing CD only).",
+dragPolarT:"🎯 Wing Drag Polar CL vs CD",blT:"🧱 Flat-Plate Boundary Layer",
+compareT:"⚖️ Second-Section Comparison & Data Import",presetB:"Comparison section",none:"No comparison",
+importT:"Import a measured polar CSV (alpha,cl,cd)",expCsv:"Export sweep CSV",expJson:"Export JSON",expPng:"Export Cp PNG",
+sweepT:"🗂️ Angle-of-Attack Sweep Table",expT:"🧪 Guided Student Experiments",theoryT:"📐 Equations, References & Model Limits",
+refs:"References: Anderson, Fundamentals of Aerodynamics (panel methods, boundary layer, finite wing); Abbott & Von Doenhoff, Theory of Wing Sections (NACA 4-digit geometry); Hess & Smith (1967) source/vortex method; Hoerner, Fluid-Dynamic Drag (form factor); ISA atmosphere and Sutherland viscosity.",
+limits:"Model limits: inviscid potential flow about the section (no computed separation); drag, stall and post-stall are educational empirical estimates, not measurements; boundary layer is flat-plate with no pressure gradient; wing is rectangular and untwisted; no ground effect, aeroelasticity or shocks. Always check measured data (e.g. NASA/TMR or XFOIL) before any engineering decision.",
+logT:"🧾 Event Log",credit:"Developer Mortada / المطور مرتضى — MURTAZA ENGINEERING & TECHNOLOGY LABS",
+kCl:"Section lift Cl",kCd:"Section drag Cd",kLD:"Section efficiency Cl/Cd",kCL:"Wing lift CL",
+kLift:"Lift force L (N)",kDrag:"Drag force D (N)",kRe:"Reynolds Re",kMach:"Mach M",kQ:"Dynamic pressure q (Pa)",
+kStall:"Stall margin (°)",kCm:"Moment Cm,c/4 (panel)",kCp:"Min Cp (panel, inviscid)",
+attached:"Attached flow (per model)",stalled:"⚠️ Post-stall — empirical model",machWarn:"⚠️ M>0.7: Prandtl–Glauert invalid",
+lowRe:"Low Re: separation bubbles possible, not computed",best:"Best wing efficiency",atAlpha:"at α=",
+blNote:"Boundary-layer thickness δ/c vs x/c (Blasius laminar / 1/7-power turbulent, transition at Re_x=5×10⁵). At the trailing edge δ/c=",
+cmpHead:["Quantity","Section A","Section B"],alpha:"α°",
+exp1:"1) Raise α slowly to stall and watch the Cl break, the Cd jump and the stall margin.",
+exp2:"2) Compare NACA 0012 with 4412 at α=0: why does camber lift at zero angle?",
+exp3:"3) Double the speed: Re doubles, q quadruples, Cl stays almost constant.",
+exp4:"4) Shorten the span (small AR) and watch wing lift slope fall and induced drag rise.",
+exp5:"5) Export the sweep CSV, re-import it as 'measured' data, and check RMS ≈ 0.",
+imported:"Imported",rows:"rows. RMS vs model: Cl",importErr:"Could not read file: numeric alpha,cl,cd columns required.",
+logInit:"Lab started — NACA 2412 panel solution",logStall:"Exceeded estimated stall angle",logOk:"Flow attached again",
+send:"Send",ask:"Ask Sabouna about the lab…",sabHead:"Sabouna AI — Lab Assistant"}};
+function T(k){return STR[lang][k]||k;}
+var PRESETS={"0012":[0,0.4,0.12],"2412":[0.02,0.4,0.12],"4412":[0.04,0.4,0.12],"6412":[0.06,0.4,0.12],"0015":[0,0.4,0.15],"2424":[0.02,0.4,0.24]};
+var state={m:0.02,p:0.4,t:0.12,alpha:5,V:40,alt:0,chord:1,span:8,eff:0.85,rough:1,
+  solver:null,solverKey:"",sol:null,vis:null,atm:null,Re:0,Mach:0,q:0,CL:0,CD:0,lift:0,drag:0,
+  sweep:[],sweepB:[],imported:[],wasStalled:false,paused:false,smoke:false};
+function fmt(x,d){if(!isFinite(x))return"—";var s=Number(x).toFixed(d===undefined?3:d);return parseFloat(s)===0?s.replace("-",""):s;}
+function fmtForce(x){if(Math.abs(x)>=10000)return fmt(x/1000,1)+"k";if(Math.abs(x)>=100)return fmt(x,0);if(Math.abs(x)>=1)return fmt(x,1);return fmt(x,2);}
+function fmtRe(x){if(x>=1e6)return (x/1e6).toFixed(2)+"×10⁶";if(x>=1e3)return (x/1e3).toFixed(1)+"×10³";return fmt(x,0);}
+function log(msg){var el=$("log");var d=document.createElement("div");
+  d.textContent=new Date().toLocaleTimeString()+" — "+msg;el.prepend(d);
+  while(el.children.length>30)el.removeChild(el.lastChild);}
+function solverFor(m,p,t){
+  var key=m+"/"+p+"/"+t;
+  if(state.solverKey!==key){state.solver=A.makeSolver(m,p,t);state.solverKey=key;}
+  return state.solver;
+}
+var solverB=null,keyB="";
+var panelCache={};
+function panelSweep(solver,key){
+  if(panelCache[key])return panelCache[key];
+  var arr=[];
+  for(var al=-12;al<=28;al++){var r=solver.solve(al);arr.push({alpha:al,cl:r.cl,cm:r.cm});}
+  panelCache[key]=arr;return arr;
+}
+function compute(){
+  var s=solverFor(state.m,state.p,state.t);
+  state.atm=A.isa(state.alt);
+  state.Re=state.atm.rho*state.V*state.chord/state.atm.mu;
+  state.Mach=state.V/state.atm.a;
+  state.q=0.5*state.atm.rho*state.V*state.V;
+  var pg=state.Mach<0.7?1/Math.sqrt(1-state.Mach*state.Mach):1/Math.sqrt(1-0.49);
+  state.sol=s.solve(state.alpha);
+  state.vis=A.viscousPolar(state.sol.cl*pg,state.alpha,state.m,state.t,state.Re,state.rough);
+  var S=state.span*state.chord, AR=state.span/state.chord;
+  var sweepPanel=panelSweep(s,state.solverKey);
+  function clAt(al){return sweepPanel[al+12].cl;}
+  var a0=(clAt(1)-clAt(-1))/2*0.92*pg; /* per degree, fixed linear reference */
+  var a0rad=a0*180/Math.PI;
+  var ratio=1/(1+a0rad/(Math.PI*AR*state.eff));
+  var aHelm=2*Math.PI*AR/(2+Math.sqrt(4+AR*AR)); /* low-AR Helmbold slope */
+  ratio=Math.min(ratio,aHelm/a0rad);
+  state.CL=state.vis.cl*ratio;
+  state.CD=state.vis.cd+state.CL*state.CL/(Math.PI*AR*state.eff);
+  state.lift=state.q*S*state.CL; state.drag=state.q*S*state.CD;
+  state.AR=AR; state.S=S; state.pg=pg;
+  state.sweep=sweepPanel.map(function(r){
+    var v=A.viscousPolar(r.cl*pg,r.alpha,state.m,state.t,state.Re,state.rough);
+    var CL=v.cl*ratio, CD=v.cd+CL*CL/(Math.PI*AR*state.eff);
+    return {alpha:r.alpha,cl:v.cl,cd:v.cd,CL:CL,CD:CD,cm:r.cm*pg,stalled:v.stalled};
+  });
+  state.sweepB=[];
+  var pb=$("presetB").value;
+  if(pb!=="none"&&PRESETS[pb]){
+    var g=PRESETS[pb],k=g.join("/");
+    if(keyB!==k){solverB=A.makeSolver(g[0],g[1],g[2]);keyB=k;}
+    state.sweepB=panelSweep(solverB,"B"+k).map(function(r){
+      var v=A.viscousPolar(r.cl*pg,r.alpha,g[0],g[2],state.Re,state.rough);
+      return {alpha:r.alpha,cl:v.cl,cd:v.cd,cm:r.cm*pg};
+    });
+    state.geomB=g;
+  }
+  if(state.vis.stalled&&!state.wasStalled)log(T("logStall")+" α="+fmt(state.alpha,1)+"°");
+  if(!state.vis.stalled&&state.wasStalled)log(T("logOk")+" α="+fmt(state.alpha,1)+"°");
+  state.wasStalled=state.vis.stalled;
+  if(state.imported.length)updateImportNote();
+  render();
+}
+function kpi(v,l){return '<div class="kpi"><div class="v">'+v+'</div><div class="l">'+l+"</div></div>";}
+function render(){
+  var st=state.vis.stall;
+  var margin=state.alpha>=0?st.pos-state.alpha:state.alpha-st.neg;
+  $("kpis").innerHTML=
+    kpi(fmt(state.vis.cl),T("kCl"))+kpi(fmt(state.vis.cd,4),T("kCd"))+
+    kpi(fmt(state.vis.cd>0?state.vis.cl/state.vis.cd:0,1),T("kLD"))+kpi(fmt(state.CL),T("kCL"))+
+    kpi(fmtForce(state.lift),T("kLift"))+kpi(fmtForce(state.drag),T("kDrag")+" · CD="+fmt(state.CD,4))+
+    kpi(fmtRe(state.Re),T("kRe"))+kpi(fmt(state.Mach,3),T("kMach"))+
+    kpi(fmtForce(state.q),T("kQ"))+kpi(fmt(margin,1),T("kStall"))+
+    kpi(fmt(state.sol.cm*state.pg),T("kCm"))+kpi(fmt(state.sol.cpMin,2),T("kCp"));
+  var badges='<span class="badge '+(state.vis.stalled?"bad":"ok")+'">'+(state.vis.stalled?T("stalled"):T("attached"))+"</span>";
+  badges+='<span class="badge">α<sub>stall</sub> ≈ '+fmt(st.pos,1)+"° / "+fmt(st.neg,1)+"°</span>";
+  badges+='<span class="badge">AR = '+fmt(state.AR,1)+"</span>";
+  if(state.Mach>0.7)badges+='<span class="badge bad">'+T("machWarn")+"</span>";
+  if(state.Re<2e5)badges+='<span class="badge warn">'+T("lowRe")+"</span>";
+  if(state.AR<4)badges+='<span class="badge warn">'+(lang==="ar"?"AR منخفض: تصحيح Helmbold":"Low AR: Helmbold correction")+"</span>";
+  $("statusBadges").innerHTML=badges;
+  /* value labels */
+  $("mV").textContent=fmt(state.m*100,1)+"%";$("pV").textContent=fmt(state.p*100,0)+"%";
+  $("tV").textContent=fmt(state.t*100,0)+"%";$("aoaV").textContent=fmt(state.alpha,2)+"°";
+  $("vV").textContent=fmt(state.V,0)+" m/s";$("altV").textContent=fmt(state.alt,0)+" m";
+  $("chordV").textContent=fmt(state.chord,2)+" m";$("spanV").textContent=fmt(state.span,1)+" m";
+  $("effV").textContent=fmt(state.eff,2);$("roughV").textContent="×"+fmt(state.rough,2);
+  drawCp();drawPolar();drawDrag();drawBL();renderTables();
+  var best=null;
+  state.sweep.forEach(function(r){if(r.CD>0&&r.CL>0){var e=r.CL/r.CD;if(!best||e>best.e)best={e:e,alpha:r.alpha};}});
+  $("bestNote").textContent=best?T("best")+" CL/CD = "+fmt(best.e,1)+" "+T("atAlpha")+fmt(best.alpha,0)+"°":"";
+  var bl=A.boundaryLayer(state.Re,1);
+  $("blNote").textContent=T("blNote")+fmt(bl.delta,4)+(state.vis.xtr>=1?
+    (lang==="ar"?" · لا انتقال على الوتر عند هذا Re":" · no transition on the chord at this Re"):
+    " · x_tr/c ≈ "+fmt(state.vis.xtr,2));
+}
+function renderTables(){
+  var h="<tr><th>"+T("alpha")+"</th><th>Cl</th><th>Cd</th><th>CL</th><th>CD</th><th>Cm</th></tr>";
+  var nearest=state.sweep.reduce(function(x,r){return Math.abs(r.alpha-state.alpha)<Math.abs(x.alpha-state.alpha)?r:x;},state.sweep[0]);
+  state.sweep.forEach(function(r){
+    var cur=r===nearest?' style="background:rgba(52,255,178,.15)"':"";
+    h+="<tr"+cur+"><td>"+fmt(r.alpha,0)+"</td><td>"+fmt(r.cl)+"</td><td>"+fmt(r.cd,4)+"</td><td>"+fmt(r.CL)+"</td><td>"+fmt(r.CD,4)+"</td><td>"+fmt(r.cm)+"</td></tr>";
+  });
+  $("sweepTable").innerHTML=h;
+  var pb=$("presetB").value;
+  if(pb==="none"||!state.sweepB.length){$("cmpTable").innerHTML="";return;}
+  function at(arr,al){var b=arr[0];arr.forEach(function(r){if(Math.abs(r.alpha-al)<Math.abs(b.alpha-al))b=r;});return b;}
+  var a0=at(state.sweep,0),b0=at(state.sweepB,0);
+  var aMax=state.sweep.reduce(function(x,r){return r.cl>x.cl?r:x;},state.sweep[0]);
+  var bMax=state.sweepB.reduce(function(x,r){return r.cl>x.cl?r:x;},state.sweepB[0]);
+  var aMin=state.sweep.reduce(function(x,r){return r.cd<x.cd?r:x;},state.sweep[0]);
+  var bMin=state.sweepB.reduce(function(x,r){return r.cd<x.cd?r:x;},state.sweepB[0]);
+  var nameA=$("preset").value==="custom"?"m"+fmt(state.m*100,0)+"p"+fmt(state.p*10,0)+"t"+fmt(state.t*100,0):"NACA "+$("preset").value;
+  var rows=[[T("cmpHead")[0],nameA,"NACA "+pb],
+    ["Cl @ α=0°",fmt(a0.cl),fmt(b0.cl)],["Cl,max",fmt(aMax.cl)+" @ "+fmt(aMax.alpha,0)+"°",fmt(bMax.cl)+" @ "+fmt(bMax.alpha,0)+"°"],
+    ["Cd,min",fmt(aMin.cd,4)+" @ "+fmt(aMin.alpha,0)+"°",fmt(bMin.cd,4)+" @ "+fmt(bMin.alpha,0)+"°"],["Cm @ α=0°",fmt(a0.cm),fmt(b0.cm)]];
+  $("cmpTable").innerHTML=rows.map(function(r,i){
+    var tag=i===0?"th":"td";return "<tr><"+tag+">"+r[0]+"</"+tag+"><"+tag+">"+r[1]+"</"+tag+"><"+tag+">"+r[2]+"</"+tag+"></tr>";}).join("");
+}
+/* ---- charts ---- */
+function ctx2d(cv){var dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return[c,w,h];}
+function axes(c,w,h,x0,x1,y0,y1,xl,yl,invertY){
+  var L=52,R=14,Tp=14,B=36;
+  c.strokeStyle="rgba(56,225,255,.35)";c.fillStyle="#9fc3dd";c.font="11px system-ui";c.lineWidth=1;
+  c.strokeRect(L,Tp,w-L-R,h-Tp-B);
+  function X(x){return L+(x-x0)/(x1-x0)*(w-L-R);}
+  function Y(y){var u=(y-y0)/(y1-y0);return invertY?Tp+u*(h-Tp-B):h-B-u*(h-Tp-B);}
+  function dec(step){return step>=10?0:step>=1?1:step>=0.1?2:step>=0.01?3:4;}
+  for(var i=0;i<=4;i++){
+    var xv=x0+(x1-x0)*i/4,yv=y0+(y1-y0)*i/4;
+    c.fillText(fmt(xv,dec((x1-x0)/4)),Math.min(X(xv)-10,w-44),h-B+16);
+    c.fillText(fmt(yv,dec((y1-y0)/4)),6,Y(yv)+4);
+    c.strokeStyle="rgba(56,225,255,.12)";c.beginPath();c.moveTo(X(xv),Tp);c.lineTo(X(xv),h-B);c.stroke();
+    c.beginPath();c.moveTo(L,Y(yv));c.lineTo(w-R,Y(yv));c.stroke();
+  }
+  c.fillStyle="#c9f6ff";c.fillText(xl,w/2-20,h-4);
+  c.save();c.translate(13,h/2);c.rotate(-Math.PI/2);c.fillText(yl,-20,0);c.restore();
+  return {X:X,Y:Y,clip:function(){c.save();c.beginPath();c.rect(L,Tp,w-L-R,h-Tp-B);c.clip();},unclip:function(){c.restore();}};
+}
+function line(c,pts,color,width,dash){
+  c.strokeStyle=color;c.lineWidth=width||2;c.setLineDash(dash||[]);c.beginPath();
+  pts.forEach(function(p,i){if(i===0)c.moveTo(p[0],p[1]);else c.lineTo(p[0],p[1]);});
+  c.stroke();c.setLineDash([]);
+}
+function drawCp(){
+  var cv=$("cpChart"),r=ctx2d(cv),c=r[0],w=r[1],h=r[2];c.clearRect(0,0,w,h);
+  var cp=state.sol.cp, ymin=Math.max(-8,Math.min(-1,state.sol.cpMin*1.1)), ymax=1.2;
+  var ax=axes(c,w,h,0,1,ymin,ymax,"x/c","Cp",true);
+  var up=cp.filter(function(p){return p.upper;}).sort(function(a,b){return a.x-b.x;});
+  var lo=cp.filter(function(p){return !p.upper;}).sort(function(a,b){return a.x-b.x;});
+  ax.clip();
+  line(c,up.map(function(p){return[ax.X(p.x),ax.Y(p.cp)];}),"#34ffb2",2.5);
+  line(c,lo.map(function(p){return[ax.X(p.x),ax.Y(p.cp)];}),"#ff5ea8",2.5);
+  ax.unclip();
+  if(state.sol.cpMin<ymin){c.fillStyle="#ffd166";c.fillText("Cp,min="+fmt(state.sol.cpMin,1)+" (clipped)",60,26);}
+  c.fillStyle="#34ffb2";c.fillText(lang==="ar"?"سطح علوي":"upper",w-110,26);
+  c.fillStyle="#ff5ea8";c.fillText(lang==="ar"?"سطح سفلي":"lower",w-110,42);
+}
+function drawPolar(){
+  var cv=$("polarChart"),r=ctx2d(cv),c=r[0],w=r[1],h=r[2];c.clearRect(0,0,w,h);
+  var yMax=1.6,yMin=-1.2;
+  state.sweep.forEach(function(p){yMax=Math.max(yMax,p.cl,p.cd*10);yMin=Math.min(yMin,p.cl);});
+  state.sweepB.forEach(function(p){yMax=Math.max(yMax,p.cl);yMin=Math.min(yMin,p.cl);});
+  yMax*=1.08;yMin*=1.08;
+  var ax=axes(c,w,h,-12,28,yMin,yMax,"α°","Cl / Cd×10",false);
+  ax.clip();
+  line(c,state.sweep.map(function(p){return[ax.X(p.alpha),ax.Y(p.cl)];}),"#34ffb2",2.5);
+  if(state.sweepB.length)line(c,state.sweepB.map(function(p){return[ax.X(p.alpha),ax.Y(p.cl)];}),"#8a7dff",2,[6,4]);
+  line(c,state.sweep.map(function(p){return[ax.X(p.alpha),ax.Y(p.cd*10)];}),"#ff5ea8",2.5);
+  state.imported.forEach(function(p){
+    if(p.alpha<-12||p.alpha>28||p.cl<yMin||p.cl>yMax)return;
+    c.fillStyle="#ffd166";c.beginPath();c.arc(ax.X(p.alpha),ax.Y(p.cl),3.5,0,7);c.fill();});
+  ax.unclip();
+  var st=state.vis.stall;
+  c.strokeStyle="rgba(255,209,102,.6)";c.setLineDash([4,4]);
+  [st.pos,st.neg].forEach(function(sa){
+    if(sa<-12||sa>28)return;
+    c.beginPath();c.moveTo(ax.X(sa),14);c.lineTo(ax.X(sa),h-36);c.stroke();});
+  c.setLineDash([]);
+  c.fillStyle="#ffd166";c.fillText((lang==="ar"?"انهيار ≈ ":"stall ≈ ")+fmt(st.pos,0)+"°",ax.X(st.pos)-24,26);
+  c.fillStyle="#fff";c.beginPath();c.arc(ax.X(state.alpha),ax.Y(state.vis.cl),5,0,7);c.fill();
+  c.fillStyle="#34ffb2";c.fillText("Cl",60,26);c.fillStyle="#ff5ea8";c.fillText("Cd×10",92,26);
+  if(state.sweepB.length){c.fillStyle="#8a7dff";c.fillText("Cl (B)",150,26);}
+  if(state.imported.length){c.fillStyle="#ffd166";c.fillText(lang==="ar"?"● مستورد":"● imported",w-110,26);}
+}
+function drawDrag(){
+  var cv=$("dragChart"),r=ctx2d(cv),c=r[0],w=r[1],h=r[2];c.clearRect(0,0,w,h);
+  var cdMax=0.02,clMax=1,clMin=-0.5;
+  state.sweep.forEach(function(p){
+    if(p.alpha<=20)cdMax=Math.max(cdMax,p.CD);
+    clMax=Math.max(clMax,p.CL);clMin=Math.min(clMin,p.CL);});
+  cdMax*=1.1;clMax*=1.08;clMin*=1.08;
+  var ax=axes(c,w,h,0,cdMax,clMin,clMax,"CD (wing)","CL",false);
+  ax.clip();
+  line(c,state.sweep.map(function(p){return[ax.X(p.CD),ax.Y(p.CL)];}),"#38e1ff",2.5);
+  c.fillStyle="#fff";c.beginPath();c.arc(ax.X(state.CD),ax.Y(state.CL),5,0,7);c.fill();
+  ax.unclip();
+  c.fillStyle="#9fc3dd";c.fillText(lang==="ar"?"النقطة البيضاء: حالتك الحالية":"white dot: current state",60,26);
+}
+function drawBL(){
+  var cv=$("blChart"),r=ctx2d(cv),c=r[0],w=r[1],h=r[2];c.clearRect(0,0,w,h);
+  var pts=[],maxd=0.001,i;
+  for(i=1;i<=50;i++){var bl=A.boundaryLayer(state.Re,i/50);pts.push(bl);if(bl.delta>maxd)maxd=bl.delta;}
+  var ax=axes(c,w,h,0,1,0,maxd*1.15,"x/c","δ/c",false);
+  ax.clip();
+  line(c,pts.map(function(p){return[ax.X(p.xc),ax.Y(p.delta)];}),"#34ffb2",2.5);
+  line(c,pts.map(function(p){return[ax.X(p.xc),ax.Y(p.dStar)];}),"#38e1ff",2,[5,4]);
+  ax.unclip();
+  var xtr=state.vis.xtr;
+  if(xtr<1){
+    c.strokeStyle="rgba(255,209,102,.7)";c.setLineDash([4,4]);c.beginPath();
+    c.moveTo(ax.X(xtr),14);c.lineTo(ax.X(xtr),h-36);c.stroke();c.setLineDash([]);
+    c.fillStyle="#ffd166";
+    c.fillText(lang==="ar"?"انتقال":"transition",Math.min(ax.X(xtr)+4,w-80),26);
+  }
+  c.fillStyle="#34ffb2";c.fillText("δ",60,26);c.fillStyle="#38e1ff";c.fillText("δ*",84,26);
+}
+/* ---- wind tunnel particles ---- */
+var particles=[],tunnelRAF=null,lastTs=0;
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function seedParticles(){
+  particles=[];
+  for(var i=0;i<240;i++)particles.push({x:-0.7+Math.random()*2.6,y:-0.55+Math.random()*1.1,px:0,py:0});
+}
+seedParticles();
+function insideAirfoil(x,y){
+  var pts=state.solver?state.solver.pts:[],inside=false,i,j;
+  for(i=0,j=pts.length-1;i<pts.length;j=i++){
+    var xi=pts[i][0],yi=pts[i][1],xj=pts[j][0],yj=pts[j][1];
+    if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function drawTunnel(ts){
+  var cv=$("tunnel"),r=ctx2d(cv),c=r[0],w=r[1],h=r[2];
+  var dt=Math.min(0.033,lastTs?(ts-lastTs)/1000:0.016);lastTs=ts;
+  var scale=Math.min(w/2.7,h/1.25),ox=w*0.30,oy=h*0.52;
+  function X(x){return ox+x*scale;} function Y(y){return oy-y*scale;}
+  /* wind axes: body coords rotated by -alpha so freestream is horizontal
+     and particles, airfoil and shadow share one frame */
+  var a=state.alpha*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+  function rotXY(x,y){var dx=x-0.25;return[0.25+dx*ca+y*sa,-dx*sa+y*ca];}
+  if(state.smoke&&!state.paused&&!reduced){c.fillStyle="rgba(6,22,42,0.16)";c.fillRect(0,0,w,h);}
+  else{c.clearRect(0,0,w,h);}
+  if(state.vis&&state.vis.sep>0.03){
+    var sgn=state.alpha>=0?1:-1;
+    var shadow=[[0.15,0.10*sgn],[0.9,0.42*sgn],[1.9,0.18*sgn],[1.0,-0.05*sgn],[0.2,-0.02*sgn]]
+      .map(function(pt){return rotXY(pt[0],pt[1]);});
+    c.fillStyle="rgba(255,107,107,"+(0.10+0.16*state.vis.sep)+")";
+    c.beginPath();
+    shadow.forEach(function(pt,i){if(i===0)c.moveTo(X(pt[0]),Y(pt[1]));else c.lineTo(X(pt[0]),Y(pt[1]));});
+    c.closePath();c.fill();
+    c.fillStyle="#ff9d9d";c.font="12px system-ui";
+    var lp=rotXY(0.75,0.40*sgn);
+    c.fillText(lang==="ar"?"انفصال تخطيطي (غير محسوب)":"schematic separation (not computed)",
+      Math.min(X(lp[0]),w-190),Y(lp[1]));
+  }
+  if(state.solver&&state.sol){
+    var buckets={"#34ffb2":[],"#38e1ff":[],"#8a7dff":[]};
+    particles.forEach(function(p){
+      p.px=p.x;p.py=p.y;
+      if(!state.paused&&!reduced){
+        var v=state.solver.fieldVel(state.sol,p.x,p.y,state.alpha);
+        p.sp=Math.hypot(v[0],v[1]);
+        p.x+=v[0]*dt*0.55;p.y+=v[1]*dt*0.55;
+        var wnd=rotXY(p.x,p.y);
+        if(wnd[0]>2.0||wnd[0]<-0.85||Math.abs(wnd[1])>0.72||insideAirfoil(p.x,p.y)){
+          /* respawn on the wind-axis inflow plane, converted back to body */
+          var wy=-0.55+Math.random()*1.1;
+          p.x=0.25+(-0.8-0.25)*ca-wy*sa; p.y=(-0.8-0.25)*sa+wy*ca;
+          p.px=p.x;p.py=p.y;
+        }
+      }
+      var sp2=p.sp||1;
+      var hue=sp2>1.25?"#34ffb2":sp2>0.9?"#38e1ff":"#8a7dff";
+      buckets[hue].push(p);
+    });
+    Object.keys(buckets).forEach(function(hue){
+      c.strokeStyle=hue;c.fillStyle=hue;c.lineWidth=1.6;c.beginPath();
+      buckets[hue].forEach(function(p){
+        var q1=rotXY(p.px,p.py),q2=rotXY(p.x,p.y);
+        if(state.paused||reduced){c.moveTo(X(q2[0])+2,Y(q2[1]));c.arc(X(q2[0]),Y(q2[1]),2,0,7);}
+        else{c.moveTo(X(q1[0]),Y(q1[1]));c.lineTo(X(q2[0]),Y(q2[1]));}
+      });
+      if(state.paused||reduced)c.fill();else c.stroke();
+    });
+  }
+  var pts=state.solver?state.solver.pts:[];
+  c.beginPath();
+  pts.forEach(function(pt,i){var q=rotXY(pt[0],pt[1]);if(i===0)c.moveTo(X(q[0]),Y(q[1]));else c.lineTo(X(q[0]),Y(q[1]));});
+  c.closePath();
+  var grad=c.createLinearGradient(X(0),Y(0.2),X(1),Y(-0.2));
+  grad.addColorStop(0,"#1d6fb8");grad.addColorStop(1,"#0a2a4d");
+  c.fillStyle=grad;c.fill();c.strokeStyle="#38e1ff";c.lineWidth=2;c.stroke();
+  c.strokeStyle="#c9f6ff";c.lineWidth=2;c.beginPath();
+  c.moveTo(16,24);c.lineTo(76,24);c.lineTo(66,18);c.moveTo(76,24);c.lineTo(66,30);c.stroke();
+  c.fillStyle="#c9f6ff";c.font="12px system-ui";
+  c.fillText("V∞ = "+fmt(state.V,0)+" m/s · α = "+fmt(state.alpha,1)+"°",86,28);
+  if(!document.hidden)tunnelRAF=requestAnimationFrame(drawTunnel);
+  else tunnelRAF=null;
+}
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&!tunnelRAF){lastTs=0;tunnelRAF=requestAnimationFrame(drawTunnel);}
+});
+/* ---- inputs ---- */
+function bind(id,key,scale,after){
+  $(id).addEventListener("input",function(e){
+    state[key]=parseFloat(e.target.value)*(scale||1);
+    if(after)after();
+    compute();
+  });
+}
+bind("aoaIn","alpha");bind("vIn","V");bind("altIn","alt");bind("chordIn","chord");
+bind("spanIn","span");bind("effIn","eff");bind("roughIn","rough");
+function customGeom(){
+  state.m=parseFloat($("mIn").value)/100;
+  state.p=parseFloat($("pIn").value)/10;
+  state.t=parseFloat($("tIn").value)/100;
+  $("preset").value="custom";
+}
+["mIn","pIn","tIn"].forEach(function(id){$(id).addEventListener("input",function(){customGeom();compute();});});
+$("preset").addEventListener("change",function(e){
+  var g=PRESETS[e.target.value];if(!g)return;
+  state.m=g[0];state.p=g[1];state.t=g[2];
+  $("mIn").value=g[0]*100;$("pIn").value=g[1]*10;$("tIn").value=g[2]*100;
+  log("NACA "+e.target.value);compute();
+});
+$("presetB").addEventListener("change",compute);
+$("presetStall").addEventListener("click",function(){
+  var st=A.stallAngles(state.m,state.t,state.Re);
+  state.alpha=Math.round((st.pos+3)*4)/4;$("aoaIn").value=state.alpha;
+  log(T("expStall")+" α="+fmt(state.alpha,1)+"°");compute();
+});
+$("presetCruise").addEventListener("click",function(){
+  var best=null;state.sweep.forEach(function(r){if(r.CD>0&&r.CL>0){var e=r.CL/r.CD;if(!best||e>best.e)best={e:e,alpha:r.alpha};}});
+  if(best){state.alpha=best.alpha;$("aoaIn").value=best.alpha;
+    log(T("expCruise")+" α="+fmt(best.alpha,0)+"°");compute();}
+});
+$("pauseBtn").addEventListener("click",function(){
+  state.paused=!state.paused;$("pauseBtn").textContent=state.paused?T("resume"):T("pause");
+});
+$("smokeBtn").addEventListener("click",function(){
+  state.smoke=!state.smoke;$("smokeBtn").textContent=state.smoke?T("dots"):T("smoke");
+});
+/* ---- import / export ---- */
+function download(name,content,type){
+  var blob=new Blob([content],{type:type});var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+$("expCsv").addEventListener("click",function(){
+  var rows=["# LAB 10 Aerospace Aerodynamics — panel method + labelled empirical model, NOT measured data, NOT CFD","# section m="+state.m+" p="+state.p+" t="+state.t+" Re="+Math.round(state.Re)+" Mach="+fmt(state.Mach,3),"alpha,cl,cd,CL,CD,cm"];
+  state.sweep.forEach(function(r){rows.push([r.alpha,r.cl.toFixed(5),r.cd.toFixed(5),r.CL.toFixed(5),r.CD.toFixed(5),r.cm.toFixed(5)].join(","));});
+  download("lab-aerodynamics-sweep.csv",rows.join("\n"),"text/csv");
+});
+$("expJson").addEventListener("click",function(){
+  download("lab-aerodynamics.json",JSON.stringify({
+    lab:"LAB 10 Aerospace Aerodynamics Research Lab",developer:"Developer Mortada",
+    model:"source/vortex panel + labelled empirical viscous/stall model; not CFD",
+    section:{m:state.m,p:state.p,t:state.t},alpha:state.alpha,V:state.V,altitude:state.alt,
+    Re:state.Re,Mach:state.Mach,q:state.q,cl:state.vis.cl,cd:state.vis.cd,CL:state.CL,CD:state.CD,
+    lift_N:state.lift,drag_N:state.drag,cm:state.sol.cm*state.pg,cpMin:state.sol.cpMin,chord:state.chord,span:state.span,AR:state.AR,S:state.S,efficiency:state.eff,roughness:state.rough,sweep:state.sweep},null,2),"application/json");
+});
+$("expPng").addEventListener("click",function(){
+  var src=$("cpChart"),cv=document.createElement("canvas");
+  cv.width=src.width;cv.height=src.height+40;
+  var c=cv.getContext("2d");
+  c.fillStyle="#04101f";c.fillRect(0,0,cv.width,cv.height);
+  c.fillStyle="#c9f6ff";c.font="bold 16px system-ui";
+  c.fillText("LAB 10 — Cp distribution · panel model, not CFD · Developer Mortada",14,26);
+  c.drawImage(src,0,40);
+  var a=document.createElement("a");a.href=cv.toDataURL("image/png");
+  a.download="lab-aerodynamics-cp.png";a.click();
+});
+function updateImportNote(){
+  var rows=state.imported;if(!rows.length)return;
+  function interp(al,key){
+    var sw=state.sweep;
+    if(al<sw[0].alpha||al>sw[sw.length-1].alpha)return null;
+    var i=Math.floor(al-sw[0].alpha);
+    if(i>=sw.length-1)return sw[sw.length-1][key];
+    var f=al-sw[i].alpha;
+    return sw[i][key]*(1-f)+sw[i+1][key]*f;
+  }
+  var se=0,n=0,sec=0,nc=0;
+  rows.forEach(function(r){
+    var m=interp(r.alpha,"cl");
+    if(m!==null){se+=(m-r.cl)*(m-r.cl);n++;
+      if(r.cd!==null){var md=interp(r.alpha,"cd");sec+=(md-r.cd)*(md-r.cd);nc++;}}
+  });
+  $("importNote").textContent=T("imported")+" "+rows.length+" "+T("rows")+" "+
+    (n?fmt(Math.sqrt(se/n),4):"—")+(nc?" · Cd "+fmt(Math.sqrt(sec/nc),4):"");
+}
+$("csvFile").addEventListener("change",function(e){
+  var f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.size>2*1024*1024){$("importNote").textContent=T("importErr");return;}
+  var rd=new FileReader();
+  rd.onerror=function(){$("importNote").textContent=T("importErr");};
+  rd.onload=function(){
+    try{
+      var lines=String(rd.result).replace(/^\uFEFF/,"").trim().split(/\r?\n/)
+        .filter(function(l){return l.trim()&&l.trim()[0]!=="#";});
+      var headRaw=lines[0].split(",").map(function(s){return s.trim().replace(/^"|"$/g,"");});
+      var head=headRaw.map(function(s){return s.toLowerCase();});
+      var ia=head.indexOf("alpha"),ic=headRaw.indexOf("cl"),id2=headRaw.indexOf("cd");
+      if(ic<0)ic=head.indexOf("cl");
+      if(id2<0)id2=head.indexOf("cd");
+      if(ia<0||ic<0)throw new Error("cols");
+      var rows=[];
+      for(var i=1;i<lines.length&&rows.length<5000;i++){
+        var cells=lines[i].split(",").map(function(s){return s.trim().replace(/^"|"$/g,"");});
+        if(cells[ia]===""||cells[ic]==="")continue;
+        var al=Number(cells[ia]),cl=Number(cells[ic]);
+        var cd=(id2>=0&&cells[id2]!=="")?Number(cells[id2]):null;
+        if(!isFinite(al)||!isFinite(cl))continue;
+        if(al<-30||al>40||cl<-3||cl>3)continue;
+        if(cd!==null&&(!isFinite(cd)||cd<0||cd>2))cd=null;
+        rows.push({alpha:al,cl:cl,cd:cd});
+      }
+      if(!rows.length)throw new Error("empty");
+      state.imported=rows;
+      updateImportNote();
+      log($("importNote").textContent);drawPolar();
+    }catch(err){$("importNote").textContent=T("importErr");}
+  };
+  rd.readAsText(f);
+});
+/* ---- language ---- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(function(el){
+    var k=el.getAttribute("data-t");if(STR[lang][k])el.textContent=STR[lang][k];
+  });
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("sabHead").textContent=T("sabHead");$("sabSend").textContent=T("send");
+  $("sabIn").placeholder=T("ask");
+  $("pauseBtn").textContent=state.paused?T("resume"):T("pause");
+  $("smokeBtn").textContent=state.smoke?T("dots"):T("smoke");
+  $("experiments").innerHTML=["exp1","exp2","exp3","exp4","exp5"].map(function(k){
+    return '<p class="mut">'+T(k)+"</p>";}).join("");
+  buildQuick();compute();
+}
+$("langBtn").addEventListener("click",function(){lang=lang==="ar"?"en":"ar";applyLang();});
+/* ---- Sabouna AI ---- */
+var sabHistory=[];
+function sabAdd(text,me){
+  var d=document.createElement("div");d.className="msg "+(me?"me":"bot");
+  d.textContent=text;$("sabMsgs").appendChild(d);
+  $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;
+}
+function localAnswer(q){
+  var s=q.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه");
+  function has(){for(var i=0;i<arguments.length;i++)if(s.indexOf(arguments[i])>=0)return true;return false;}
+  function word(){for(var i=0;i<arguments.length;i++){
+    if(new RegExp("\\b"+arguments[i]+"\\b").test(s))return true;}return false;}
+  var st=state.vis.stall;
+  var margin=state.alpha>=0?st.pos-state.alpha:state.alpha-st.neg;
+  if(has("من انت","ما اسمك","اسمك ايه","who are you","your name")||
+     (has("من صنع","من طور","who made","who developed")&&has("ك","صابون","مختبر","you","this","lab")))
+    return lang==="ar"?
+    "أنا صابونة AI، مساعد هذا المختبر، والمختبر من تطوير المطور مرتضى ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS.":
+    "I am Sabouna AI, this lab's assistant; the lab was developed by Developer Mortada within MURTAZA ENGINEERING & TECHNOLOGY LABS.";
+  if(has("انهيار الرفع","زاويه الانهيار","انهيار الجناح","انهيار المقطع")||word("stall"))
+    return lang==="ar"?
+    "زاوية الانهيار التقديرية لهذا المقطع ≈ "+fmt(st.pos,1)+"° (والسالبة "+fmt(st.neg,1)+"°)، وأنت الآن عند α="+fmt(state.alpha,1)+"° بهامش "+fmt(margin,1)+"°. بعد الانهيار ينفصل الانسياب فينهار Cl ويقفز Cd — والنموذج هنا تجريبي موسوم لا قياس.":
+    "Estimated stall angle for this section ≈ "+fmt(st.pos,1)+"° (negative "+fmt(st.neg,1)+"°); you are at α="+fmt(state.alpha,1)+"° with "+fmt(margin,1)+"° margin. Past stall the flow separates, Cl breaks and Cd jumps — an empirical labelled model here, not a measurement.";
+  if(has("رينولدز")||word("reynolds"))
+    return lang==="ar"?
+    "Re الحالي = "+fmtRe(state.Re)+" = ρVc/μ عند ارتفاع "+fmt(state.alt,0)+" م وسرعة "+fmt(state.V,0)+" م/ث ووتر "+fmt(state.chord,2)+" م. كلما كبر Re رقّت الطبقة الحدية نسبياً وتقدّم موضع الانتقال النسبي نحو الحافة الأمامية.":
+    "Current Re = "+fmtRe(state.Re)+" = ρVc/μ at "+fmt(state.alt,0)+" m, "+fmt(state.V,0)+" m/s, chord "+fmt(state.chord,2)+" m. Larger Re means a relatively thinner boundary layer and earlier relative transition.";
+  if(has("معامل الرفع","قوه الرفع","الرفع الحالي","رفع الجناح")||word("lift","cl"))
+    return lang==="ar"?
+    "Cl الحالي = "+fmt(state.vis.cl)+" من حل اللوحات مع تصحيح لزج تجريبي، وCL للجناح = "+fmt(state.CL)+" بعد تصحيح الباع المحدود (AR="+fmt(state.AR,1)+")، وقوة الرفع = "+fmt(state.lift,0)+" نيوتن.":
+    "Current Cl = "+fmt(state.vis.cl)+" from the panel solution with an empirical viscous correction; wing CL = "+fmt(state.CL)+" after finite-span correction (AR="+fmt(state.AR,1)+"); lift force = "+fmt(state.lift,0)+" N.";
+  if(has("معامل السحب","قوه السحب","السحب الحالي","سحب الجناح","السحب المستحث")||word("drag","cd"))
+    return lang==="ar"?
+    "Cd للمقطع = "+fmt(state.vis.cd,4)+" (احتكاك سطحي Cf="+fmt(state.vis.cf,5)+" × عامل شكل)، وCD للجناح = "+fmt(state.CD,4)+" بعد إضافة السحب المستحث CL²/(π·AR·e)، وقوة السحب = "+fmt(state.drag,0)+" نيوتن.":
+    "Section Cd = "+fmt(state.vis.cd,4)+" (skin friction Cf="+fmt(state.vis.cf,5)+" × form factor); wing CD = "+fmt(state.CD,4)+" including induced drag CL²/(π·AR·e); drag force = "+fmt(state.drag,0)+" N.";
+  if(has("توزيع الضغط","قمه الشفط","معامل الضغط")||word("cp","suction"))
+    return lang==="ar"?
+    "أدنى Cp = "+fmt(state.sol.cpMin,2)+" عند x/c≈"+fmt(state.sol.cpMinX,2)+" — قمة الشفط على السطح العلوي قرب الحافة الأمامية، وهي مصدر معظم الرفع. انظر منحنى Cp.":
+    "Minimum Cp = "+fmt(state.sol.cpMin,2)+" at x/c≈"+fmt(state.sol.cpMinX,2)+" — the upper-surface suction peak near the leading edge, source of most lift. See the Cp chart.";
+  if(has("طبقه حديه","الطبقه الحديه")||has("boundary layer"))
+    return lang==="ar"?
+    "سماكة الطبقة الحدية عند الحافة الخلفية δ/c ≈ "+fmt(A.boundaryLayer(state.Re,1).delta,4)+"، والانتقال الصفحي-المضطرب التقديري عند x/c≈"+fmt(state.vis.xtr,2)+" (Re_x=5×10⁵، نموذج صفيحة مستوية).":
+    "Trailing-edge boundary-layer thickness δ/c ≈ "+fmt(A.boundaryLayer(state.Re,1).delta,4)+"; estimated transition at x/c≈"+fmt(state.vis.xtr,2)+" (Re_x=5×10⁵, flat-plate model).";
+  if(has("كيف استخدم","طريقه الاستخدام","استخدم المختبر","use the lab","how do i use"))
+    return lang==="ar"?
+    "اختر مقطع NACA أو خصّص m/p/t، ثم حرّك α والسرعة والارتفاع والوتر والباع، وراقب لوحة التحكم ونفق الهواء ومنحنيات Cp والقطبية. قارن مقطعاً ثانياً، واستورد CSV مقاساً، وصدّر المسح CSV/JSON.":
+    "Pick a NACA section or customise m/p/t, then move α, speed, altitude, chord and span while watching the dashboard, tunnel, Cp and polars. Compare a second section, import a measured CSV, export the sweep as CSV/JSON.";
+  if(has("حدود النموذج","دقه النموذج","model limits","how accurate")||word("cfd"))
+    return lang==="ar"?
+    "بصراحة: هذا نموذج تعليمي مبسّط — انسياب كامن لا لزج بطريقة اللوحات + سحب/انهيار تجريبيان موسومان. ليس CFD ولا قياسات نفق، ولا يصلح لتصميم طائرة. للتحقق استخدم بيانات NASA/TMR أو XFOIL.":
+    "Honestly: a simplified teaching model — inviscid panel flow plus labelled empirical drag/stall. Not CFD, not tunnel data, not for aircraft design. Validate with NASA/TMR data or XFOIL.";
+  if(has("مرحبا","السلام عليكم")||word("hello","hi"))
+    return lang==="ar"?
+    "أهلاً! أنا صابونة AI. اسألني عن الرفع أو السحب أو الانهيار أو رينولدز أو بياناتك الحالية في المختبر.":
+    "Hi! I am Sabouna AI. Ask me about lift, drag, stall, Reynolds, or your current lab data.";
+  return null;
+}
+function buildQuick(){
+  var qs=lang==="ar"?["ما زاوية الانهيار؟","اشرح الرفع الحالي","ما عدد رينولدز؟","كيف أستخدم المختبر؟"]:
+    ["What is the stall angle?","Explain current lift","What is Reynolds?","How do I use the lab?"];
+  $("sabQuick").innerHTML="";
+  qs.forEach(function(q){var b=document.createElement("button");b.type="button";b.textContent=q;
+    b.addEventListener("click",function(){askSab(q);});$("sabQuick").appendChild(b);});
+}
+async function askSab(q){
+  sabAdd(q,true);
+  var local=localAnswer(q);
+  if(local){sabAdd(local,false);sabHistory.push({role:"user",content:q},{role:"assistant",content:local});return;}
+  var wait=sabAdd(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…",false);
+  try{
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},15000):null;
+    var r=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",signal:ctrl?ctrl.signal:undefined,
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:q,project:"lab-aerodynamics",lang:lang,history:sabHistory.slice(-10)})});
+    if(timer)clearTimeout(timer);
+    var data=await r.json().catch(function(){return{};});
+    if(r.ok&&data.reply){wait.textContent=data.reply;
+      sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+    else wait.textContent=data.error||(lang==="ar"?"خدمة صابونة العامة غير متاحة حالياً — اسألني عن المختبر وبياناته الحالية وسأجيب محلياً.":"Sabouna's general service is currently unavailable — ask me about the lab and its current data and I will answer locally.");
+  }catch(e){wait.textContent=lang==="ar"?"تعذّر الاتصال بخدمة صابونة العامة — اسألني عن المختبر وبياناته الحالية وسأجيب محلياً.":"Could not reach Sabouna's general service — ask me about the lab and its current data and I will answer locally.";}
+}
+$("sabForm").addEventListener("submit",function(e){
+  e.preventDefault();var q=$("sabIn").value.trim();if(!q)return;$("sabIn").value="";askSab(q);
+});
+var sabOpened=false;
+$("sabBtn").addEventListener("click",function(){
+  var p=$("sabPanel"),open=p.classList.toggle("open");
+  $("sabBtn").setAttribute("aria-expanded",open?"true":"false");
+  if(open&&!sabOpened){sabOpened=true;sabAdd(lang==="ar"?
+    "أهلاً! أنا صابونة AI، مساعد مختبر الديناميكا الهوائية. اسألني عن الرفع والسحب والانهيار وبياناتك الحالية.":
+    "Hi! I am Sabouna AI, the aerodynamics lab assistant. Ask me about lift, drag, stall and your current data.",false);}
+});
+document.addEventListener("pointermove",function(e){
+  var b=$("sabBtn").getBoundingClientRect();
+  var dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2);
+  var d=Math.max(1,Math.hypot(dx,dy));
+  var ex=dx/d*3,ey=dy/d*3;
+  document.querySelectorAll("#sabBtn .eye").forEach(function(eye){
+    eye.style.transform="translate("+ex+"px,"+ey+"px)";});
+});
+window.addEventListener("resize",function(){render();});
+applyLang();
+log(T("logInit"));
+tunnelRAF=requestAnimationFrame(drawTunnel);
+})();
+</script>
+
+<script>
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — مشهد بطل حي + جسيمات أمامية ===== */
+(function(){
+"use strict";
+var THEME="orbit",CAP="AERODYNAMICS · PANEL METHOD · LIVE FLOW";
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COL=["#34ffb2","#38e1ff","#8a7dff","#ff5ea8","#ffd166"];
+function mkScene(){
+  var host=document.querySelector("header.hero, .hero, header, nav")||document.querySelector(".wrap,main,.container")||document.body;
+  var d=document.createElement("div");d.className="mz-scene";d.setAttribute("aria-hidden","true");
+  d.innerHTML='<canvas></canvas><div class="mz-cap">'+CAP+'</div>';
+  if(host===document.body||host.classList.contains("wrap")||host.tagName==="MAIN"){host.insertBefore(d,host.firstChild);}
+  else if(host.parentNode){host.parentNode.insertBefore(d,host.nextSibling);}
+  return d.querySelector("canvas");
+}
+var cv=mkScene(),ctx=cv.getContext("2d"),W=0,H=0,t=0,raf=0,running=true;
+var pc=document.createElement("canvas");pc.className="mz-particles";pc.setAttribute("aria-hidden","true");
+document.body.appendChild(pc);var px=pc.getContext("2d"),parts=[];
+function resize(){
+  var r=(cv.parentNode||cv).getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(r.width,50);H=Math.max(r.height,50);
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  pc.width=innerWidth;pc.height=innerHeight;
+  var n=Math.min(46,Math.max(20,Math.round(innerWidth/28)));parts=[];
+  for(var i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:1+Math.random()*2.2,s:.25+Math.random()*.7,c:COL[i%COL.length],p:Math.random()*6.28});
+}
+function glow(x,y,r,c){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function orbitScene(cx,cy,R){
+  glow(cx,cy,R*1.15,"rgba(56,225,255,.30)");
+  var g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);
+  g.addColorStop(0,"#7df3ff");g.addColorStop(.55,"#1d7fd6");g.addColorStop(1,"#062a5e");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+  ctx.strokeStyle="rgba(190,245,255,.55)";ctx.lineWidth=1;
+  for(var i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*Math.abs(Math.cos(t*.5+i*.63))+.01,R,0,0,6.283);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy+i*R*.36,R*Math.cos(i*.36),R*.16,0,0,6.283);ctx.stroke();}
+  for(var k=0;k<4;k++){var rx=R*(1.45+k*.34),ry=rx*.42,tilt=-.42+k*.2;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.75;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<3;s++){var a=t*(.55-k*.08)+s*2.09+k,sx=Math.cos(a)*rx,sy=Math.sin(a)*ry;
+      ctx.strokeStyle=COL[k];ctx.setLineDash([4,7]);ctx.lineDashOffset=-t*36;ctx.globalAlpha=.65;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      glow(sx,sy,17,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx,sy,3.4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  var pr=(t*46)%(R*1.9);ctx.strokeStyle="rgba(52,255,178,"+(0.75*(1-pr/(R*1.9)))+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,R+pr,0,6.283);ctx.stroke();
+}
+function networkScene(cx,cy,R){
+  var N=11,nodes=[];
+  for(var i=0;i<N;i++){var a=t*.22+i*(6.283/N),rr=R*(1.25+((i*37)%10)/16);
+    nodes.push({x:cx+Math.cos(a)*rr*1.55,y:cy+Math.sin(a)*rr*.72,c:COL[i%COL.length]});}
+  glow(cx,cy,R*1.5,"rgba(138,125,255,.34)");
+  nodes.forEach(function(n,i){
+    ctx.strokeStyle="rgba(56,225,255,.4)";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(n.x,n.y);ctx.stroke();
+    var m=nodes[(i+1)%N];ctx.strokeStyle="rgba(138,125,255,.30)";
+    ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();
+    var p=((t*.35)+(i*.17))%1;glow(cx+(n.x-cx)*p,cy+(n.y-cy)*p,13,n.c);
+    glow(n.x,n.y,24,n.c);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(n.x,n.y,4,0,6.283);ctx.fill();});
+  glow(cx,cy,44,"rgba(52,255,178,.8)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(cx,cy,11+Math.sin(t*3)*2,0,6.283);ctx.fill();
+}
+function waveScene(cx,cy,R){
+  for(var k=0;k<5;k++){ctx.strokeStyle=COL[k];ctx.lineWidth=2.6-k*.3;ctx.globalAlpha=.95-k*.13;
+    ctx.shadowColor=COL[k];ctx.shadowBlur=13;ctx.beginPath();
+    for(var x=0;x<=W;x+=5){var y=cy+Math.sin(x*.016+t*(1.6+k*.35)+k*1.25)*(26+k*13)*Math.sin(x/W*Math.PI);
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;}
+  for(var i=0;i<26;i++){var bx=(i/25)*W,bh=Math.abs(Math.sin(t*2.4+i*1.7))*(34+((i*53)%46));
+    ctx.fillStyle=COL[i%COL.length];ctx.globalAlpha=.5;
+    ctx.fillRect(bx-3,H-34-bh,6,bh);ctx.globalAlpha=1;}
+}
+function atomScene(cx,cy,R){
+  glow(cx,cy,R*1.4,"rgba(255,94,168,.30)");
+  for(var k=0;k<4;k++){ctx.save();ctx.translate(cx,cy);ctx.rotate(k*Math.PI/4+t*.14);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.8;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.ellipse(0,0,R*1.9,R*.68,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<2;s++){var a=t*(1.1+k*.22)+s*Math.PI,ex=Math.cos(a)*R*1.9,ey=Math.sin(a)*R*.68;
+      glow(ex,ey,19,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex,ey,4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  glow(cx,cy,52,"rgba(255,209,102,.85)");ctx.fillStyle="#fff7e0";
+  ctx.beginPath();ctx.arc(cx,cy,16+Math.sin(t*3.4)*3,0,6.283);ctx.fill();
+}
+function circuitScene(cx,cy,R){
+  ctx.lineWidth=2;
+  for(var i=0;i<14;i++){var y=24+i*((H-48)/13),x0=(i%3)*70+16;
+    ctx.strokeStyle=COL[i%COL.length];ctx.globalAlpha=.55;ctx.beginPath();
+    ctx.moveTo(x0,y);ctx.lineTo(cx-R+((i*67)%90),y);ctx.lineTo(cx-R+((i*67)%90),cy+((i%5)-2)*26);
+    ctx.lineTo(cx,cy+((i%5)-2)*26);ctx.stroke();ctx.globalAlpha=1;
+    var p=((t*.5)+(i*.13))%1;glow(x0+(cx-x0)*p,y,12,COL[i%COL.length]);}
+  var s=R*1.05;ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle="rgba(8,24,48,.92)";ctx.strokeStyle="#38e1ff";ctx.lineWidth=2.4;
+  ctx.shadowColor="#38e1ff";ctx.shadowBlur=26;
+  ctx.beginPath();ctx.roundRect(-s/2,-s/2,s,s,16);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(52,255,178,.85)";
+  for(var j=0;j<6;j++){var o=-s/2+12+j*(s-24)/5;
+    ctx.beginPath();ctx.moveTo(o,-s/2);ctx.lineTo(o,-s/2-20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(o,s/2);ctx.lineTo(o,s/2+20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-s/2,o);ctx.lineTo(-s/2-20,o);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(s/2,o);ctx.lineTo(s/2+20,o);ctx.stroke();}
+  glow(0,0,s*.62,"rgba(52,255,178,.55)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(0,0,13+Math.sin(t*3.2)*3,0,6.283);ctx.fill();ctx.restore();
+}
+function codeScene(cx,cy,R){
+  ctx.font="700 17px monospace";ctx.textAlign="center";
+  var glyphs="01<>{}[]();=+-*/#@$%";
+  for(var i=0;i<Math.floor(W/34);i++){var x=20+i*34,sp=44+((i*71)%70),off=(t*sp+i*97)%(H+160);
+    for(var j=0;j<7;j++){var y=off-j*24;if(y<8||y>H-8)continue;
+      ctx.fillStyle=COL[(i+j)%COL.length];ctx.globalAlpha=1-j*.13;
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=j===0?14:0;
+      ctx.fillText(glyphs[(i*7+j+Math.floor(t*2))%glyphs.length],x,y);}}
+  ctx.shadowBlur=0;ctx.globalAlpha=1;glow(cx,cy,R*1.2,"rgba(52,255,178,.26)");
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2,cy=H/2-8,R=Math.min(W,H)*.27;
+  ({orbit:orbitScene,network:networkScene,wave:waveScene,atom:atomScene,
+    circuit:circuitScene,code:codeScene}[THEME]||networkScene)(cx,cy,R);
+  px.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(function(p){p.y-=p.s;p.x+=Math.sin(t*1.4+p.p)*.35;
+    if(p.y<-6){p.y=innerHeight+6;p.x=Math.random()*innerWidth;}
+    px.globalAlpha=.55+.45*Math.sin(t*2.6+p.p);px.fillStyle=p.c;
+    px.shadowColor=p.c;px.shadowBlur=9;
+    px.beginPath();px.arc(p.x,p.y,p.r,0,6.283);px.fill();});
+  px.globalAlpha=1;px.shadowBlur=0;
+}
+function loop(){if(!running)return;t+=.016;draw();raf=requestAnimationFrame(loop);}
+resize();addEventListener("resize",function(){resize();if(reduced)draw();});
+if(reduced){t=1.2;draw();}
+else{loop();
+  document.addEventListener("visibilitychange",function(){
+    running=!document.hidden;if(running)loop();else cancelAnimationFrame(raf);});}
+})();
+</script>
+
+</body>
+</html>
